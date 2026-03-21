@@ -1,33 +1,22 @@
-export function createShutdownHandler(server) {
-  function gracefulShutdown(signal) {
-    process.stdout.write(`\nОтримано сигнал ${signal}. Починаємо graceful shutdown...\n`);
-
-    const timeout = setTimeout(() => {
-      process.stderr.write('Timeout: сервер не закрився за 10 секунд. Примусове завершення.\n');
+export function createShutdownHandler(fastify) {
+  async function gracefulShutdown(signal) {
+    fastify.log.info(`Received signal: ${signal}. Starting graceful shutdown...`);
+    setTimeout(() => {
+      fastify.log.error('Timeout: forced exit after 10s');
       process.exit(1);
-    }, 10_000);
-
-    server.close((err) => {
-      clearTimeout(timeout);
-      if (err) {
-        process.stderr.write(`Помилка при закритті сервера: ${err.message}\n`);
-        process.exit(1);
-      }
-      process.stdout.write('Сервер успішно закрито.\n');
-      process.exit(0);
-    });
+    }, 10_000).unref();
+    await fastify.close();
+    process.exit(0);
   }
 
   process.on('uncaughtException', (err) => {
-    process.stderr.write(
-      `${new Date().toISOString()} | ERROR | uncaughtException | ${err.message}\n`
-    );
+    fastify.log.error({ err }, 'uncaughtException');
     gracefulShutdown('uncaughtException');
   });
 
   process.on('unhandledRejection', (reason) => {
     const msg = reason instanceof Error ? reason.message : String(reason);
-    process.stderr.write(`${new Date().toISOString()} | ERROR | unhandledRejection | ${msg}\n`);
+    fastify.log.error({ msg }, 'unhandledRejection');
     gracefulShutdown('unhandledRejection');
   });
 

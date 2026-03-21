@@ -1,73 +1,34 @@
 import * as deviceService from '#services/device.service';
-import { validateCreate, validateUpdate } from '#validators/body.validator';
-import { validateIdParam } from '#validators/params.validator';
-import { validateDevicesQuery } from '#validators/query.validator';
+import { MESSAGES } from '#constants';
 
-function getDevices(req, res) {
-  const query = Object.fromEntries(req.url.searchParams);
-
-  if (!validateDevicesQuery(query)) {
-    return res.send(400, { error: 'Invalid query parameters' });
-  }
-
-  const results = deviceService.getDevices(query.room || null);
-  return res.send(200, { count: results.length, items: results });
+export async function getDevices(request, reply) {
+  const { room } = request.query;
+  const results = deviceService.getDevices(room || null);
+  return reply.send({ count: results.length, items: results });
 }
 
-function getDeviceById(req, res) {
-  if (!validateIdParam({ id: req.params.id })) {
-    return res.send(400, { error: 'Invalid id parameter' });
-  }
-
-  const id = parseInt(req.params.id, 10);
+export async function getDeviceById(request, reply) {
+  const id = parseInt(request.params.id, 10);
   const device = deviceService.getDeviceById(id);
-  if (!device) return res.send(404, { error: 'Device not found' });
-  return res.send(200, device);
+  if (!device) throw reply.notFound(MESSAGES.NOT_FOUND);
+  return reply.send(device);
 }
 
-function createDevice(req, res) {
-  const data = req.body;
-
-  if (!validateCreate(data)) {
-    const messages = validateCreate.errors.map((e) => `${e.instancePath} ${e.message}`.trim());
-    return res.send(400, { error: messages.join('; ') });
-  }
-
-  const device = deviceService.createDevice(data);
-  return res.send(201, { message: 'Created', device });
+export async function createDevice(request, reply) {
+  const device = deviceService.createDevice(request.body);
+  return reply.status(201).send({ message: MESSAGES.CREATED, device });
 }
 
-function updateDevice(req, res) {
-  if (!validateIdParam({ id: req.params.id })) {
-    return res.send(400, { error: 'Invalid id parameter' });
-  }
-
-  const id = parseInt(req.params.id, 10);
-  const data = req.body;
-
-  if (data.id !== undefined) {
-    return res.send(400, { error: "Updating 'id' is not allowed" });
-  }
-
-  if (!validateUpdate(data)) {
-    const messages = validateUpdate.errors.map((e) => `${e.instancePath} ${e.message}`.trim());
-    return res.send(400, { error: messages.join('; ') });
-  }
-
-  const device = deviceService.updateDevice(id, data);
-  if (!device) return res.send(404, { error: 'Device not found' });
-  return res.send(200, { message: 'Updated', device });
+export async function updateDevice(request, reply) {
+  const id = parseInt(request.params.id, 10);
+  const device = deviceService.updateDevice(id, request.body);
+  if (!device) throw reply.notFound(MESSAGES.NOT_FOUND);
+  return reply.send({ message: MESSAGES.UPDATED, device });
 }
 
-function deleteDevice(req, res) {
-  if (!validateIdParam({ id: req.params.id })) {
-    return res.send(400, { error: 'Invalid id parameter' });
-  }
-
-  const id = parseInt(req.params.id, 10);
+export async function deleteDevice(request, reply) {
+  const id = parseInt(request.params.id, 10);
   const removed = deviceService.deleteDevice(id);
-  if (!removed) return res.send(404, { error: 'Device not found' });
-  return res.send(200, { message: 'Device removed from network' });
+  if (!removed) throw reply.notFound(MESSAGES.NOT_FOUND);
+  return reply.send({ message: MESSAGES.DELETED });
 }
-
-export { getDevices, getDeviceById, createDevice, updateDevice, deleteDevice };

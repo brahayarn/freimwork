@@ -1,46 +1,10 @@
-import { createServer } from 'node:http';
-import config from '#config';
-import { log } from '#utils/logger';
+import { buildApp } from './app.js';
 import { createShutdownHandler } from '#utils/shutdown';
-import { deviceRoutes } from '#routes/device.routes';
 
-const START_TIME = Date.now();
+const start = async () => {
+  const fastify = await buildApp();
+  createShutdownHandler(fastify);
+  await fastify.listen({ port: Number(fastify.config.PORT), host: fastify.config.HOSTNAME });
+};
 
-const server = createServer(async (req, res) => {
-  const method = req.method;
-  const parsedUrl = new URL(req.url, `http://${req.headers.host}`);
-  const pathname = parsedUrl.pathname.replace(/\/$/, '') || '/';
-
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-
-  res.send = (status, body) => {
-    res.statusCode = status;
-    res.end(JSON.stringify(body));
-    log(method, pathname, status);
-  };
-
-  if (method === 'GET' && pathname === '/health') {
-    return res.send(200, {
-      pid: process.pid,
-      nodeVersion: process.version,
-      platform: process.platform,
-      uptime: process.uptime(),
-      memoryUsage: process.memoryUsage(),
-      startTime: START_TIME,
-    });
-  }
-
-  const handled = await deviceRoutes(req, res, method, pathname);
-
-  if (handled === null) {
-    res.send(404, { error: 'Route not found' });
-  }
-});
-
-createShutdownHandler(server);
-
-server.listen(config.PORT, config.HOSTNAME, () => {
-  process.stdout.write(
-    `Server running at http://${config.HOSTNAME}:${config.PORT}/ [${config.NODE_ENV}]\n`
-  );
-});
+start();
