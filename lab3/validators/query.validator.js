@@ -1,6 +1,4 @@
-'use strict';
-
-const Ajv = require('ajv');
+import Ajv from 'ajv';
 
 const ajv = new Ajv();
 
@@ -12,6 +10,4 @@ const devicesQuerySchema = {
   additionalProperties: true,
 };
 
-const validateDevicesQuery = ajv.compile(devicesQuerySchema);
-
-module.exports = { validateDevicesQuery };
+export const validateDevicesQuery = ajv.compile(devicesQuerySchema);

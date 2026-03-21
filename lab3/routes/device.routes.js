@@ -1,6 +1,4 @@
-'use strict';
-
-const controller = require('#controllers/device.controller');
+import * as controller from '#controllers/device.controller';
 
 function parseBody(req) {
   return new Promise((resolve, reject) => {
@@ -65,4 +63,4 @@ async function deviceRoutes(req, res, method, pathname) {
   return null;
 }
 
-module.exports = { deviceRoutes };
+export { deviceRoutes };

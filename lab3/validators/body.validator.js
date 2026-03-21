@@ -1,7 +1,5 @@
-'use strict';
-
-const Ajv = require('ajv');
-const { ALLOWED_STATUSES } = require('#constants');
+import Ajv from 'ajv';
+import { ALLOWED_STATUSES } from '#constants';
 
 const ajv = new Ajv({ allErrors: true });
 
@@ -27,7 +25,5 @@ const updateDeviceSchema = {
   additionalProperties: false,
 };
 
-const validateCreate = ajv.compile(createDeviceSchema);
-const validateUpdate = ajv.compile(updateDeviceSchema);
-
-module.exports = { validateCreate, validateUpdate };
+export const validateCreate = ajv.compile(createDeviceSchema);
+export const validateUpdate = ajv.compile(updateDeviceSchema);

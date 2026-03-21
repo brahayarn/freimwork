@@ -1,6 +1,4 @@
-'use strict';
-
-function createShutdownHandler(server) {
+export function createShutdownHandler(server) {
   function gracefulShutdown(signal) {
     process.stdout.write(`\nОтримано сигнал ${signal}. Починаємо graceful shutdown...\n`);
 
@@ -36,5 +34,3 @@ function createShutdownHandler(server) {
   process.on('SIGINT', () => gracefulShutdown('SIGINT'));
   process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 }
-
-module.exports = { createShutdownHandler };

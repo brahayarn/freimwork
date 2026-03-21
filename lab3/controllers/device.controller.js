@@ -1,9 +1,7 @@
-'use strict';
-
-const deviceService = require('#services/device.service');
-const { validateCreate, validateUpdate } = require('#validators/body.validator');
-const { validateIdParam } = require('#validators/params.validator');
-const { validateDevicesQuery } = require('#validators/query.validator');
+import * as deviceService from '#services/device.service';
+import { validateCreate, validateUpdate } from '#validators/body.validator';
+import { validateIdParam } from '#validators/params.validator';
+import { validateDevicesQuery } from '#validators/query.validator';
 
 function getDevices(req, res) {
   const query = Object.fromEntries(req.url.searchParams);
@@ -72,4 +70,4 @@ function deleteDevice(req, res) {
   return res.send(200, { message: 'Device removed from network' });
 }
 
-module.exports = { getDevices, getDeviceById, createDevice, updateDevice, deleteDevice };
+export { getDevices, getDeviceById, createDevice, updateDevice, deleteDevice };

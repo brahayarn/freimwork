@@ -1,10 +1,8 @@
-'use strict';
-
-const { createServer } = require('node:http');
-const config = require('#config');
-const { log } = require('#utils/logger');
-const { createShutdownHandler } = require('#utils/shutdown');
-const { deviceRoutes } = require('#routes/device.routes');
+import { createServer } from 'node:http';
+import config from '#config';
+import { log } from '#utils/logger';
+import { createShutdownHandler } from '#utils/shutdown';
+import { deviceRoutes } from '#routes/device.routes';
 
 const START_TIME = Date.now();
 

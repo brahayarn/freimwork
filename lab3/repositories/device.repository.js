@@ -1,20 +1,18 @@
-'use strict';
-
 let devices = [
   { id: 1, device: 'Smart Lamp', status: 'on', room: 'Kitchen' },
   { id: 2, device: 'Smart Thermostat', status: 'off', room: 'Living Room' },
   { id: 3, device: 'Smart Lock', status: 'on', room: 'Entrance' },
 ];
 
-function findAll() {
+export function findAll() {
   return [...devices];
 }
 
-function findById(id) {
+export function findById(id) {
   return devices.find((d) => d.id === id) || null;
 }
 
-function create(data) {
+export function create(data) {
   const nextId = devices.length > 0 ? devices[devices.length - 1].id + 1 : 1;
   const newDevice = {
     id: nextId,
@@ -26,17 +24,16 @@ function create(data) {
   return newDevice;
 }
 
-function update(id, data) {
+export function update(id, data) {
   const index = devices.findIndex((d) => d.id === id);
   if (index === -1) return null;
   devices[index] = { ...devices[index], ...data, id: devices[index].id };
   return devices[index];
 }
 
-function remove(id) {
+export function remove(id) {
   const before = devices.length;
   devices = devices.filter((d) => d.id !== id);
   return devices.length < before;
 }
 
-module.exports = { findAll, findById, create, update, remove };

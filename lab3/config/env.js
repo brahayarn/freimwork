@@ -1,6 +1,4 @@
-'use strict';
-
-const Ajv = require('ajv');
+import Ajv from 'ajv';
 
 const ajv = new Ajv();
 
@@ -40,7 +38,7 @@ if (PORT < 1 || PORT > 65535) {
   process.exit(1);
 }
 
-module.exports = {
+export default {
   PORT,
   HOSTNAME: process.env.HOSTNAME.trim(),
   NODE_ENV: process.env.NODE_ENV,

@@ -1,6 +1,4 @@
-'use strict';
-
-const Ajv = require('ajv');
+import Ajv from 'ajv';
 
 const ajv = new Ajv();
 
@@ -12,6 +10,4 @@ const idParamSchema = {
   required: ['id'],
 };
 
-const validateIdParam = ajv.compile(idParamSchema);
-
-module.exports = { validateIdParam };
+export const validateIdParam = ajv.compile(idParamSchema);

@@ -1,7 +1,8 @@
 {
   "name": "smart-home-api",
   "version": "1.0.0",
-  "description": "Smart Home HTTP API — Lab 3 (CommonJS)",
+  "description": "Smart Home HTTP API — Lab 3 (ESM)",
+  "type": "module",
   "main": "server.js",
   "engines": {
     "node": ">=20.0.0",

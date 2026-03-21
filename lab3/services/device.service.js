@@ -1,8 +1,6 @@
-'use strict';
+import * as deviceRepo from '#repositories/device.repository';
 
-const deviceRepo = require('#repositories/device.repository');
-
-function getDevices(roomFilter) {
+export function getDevices(roomFilter) {
   let results = deviceRepo.findAll();
   if (roomFilter) {
     results = results.filter((d) => d.room.toLowerCase() === roomFilter.toLowerCase());
@@ -10,20 +8,18 @@ function getDevices(roomFilter) {
   return results;
 }
 
-function getDeviceById(id) {
+export function getDeviceById(id) {
   return deviceRepo.findById(id);
 }
 
-function createDevice(data) {
+export function createDevice(data) {
   return deviceRepo.create(data);
 }
 
-function updateDevice(id, data) {
+export function updateDevice(id, data) {
   return deviceRepo.update(id, data);
 }
 
-function deleteDevice(id) {
+export function deleteDevice(id) {
   return deviceRepo.remove(id);
 }
-
-module.exports = { getDevices, getDeviceById, createDevice, updateDevice, deleteDevice };
