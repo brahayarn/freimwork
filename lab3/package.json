@@ -1,0 +1,39 @@
+{
+  "name": "smart-home-api",
+  "version": "1.0.0",
+  "description": "Smart Home HTTP API — Lab 3 (CommonJS)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "imports": {
+    "#config": "./config/env.js",
+    "#constants": "./constants/index.js",
+    "#repositories/*": "./repositories/*.js",
+    "#services/*": "./services/*.js",
+    "#controllers/*": "./controllers/*.js",
+    "#routes/*": "./routes/*.js",
+    "#validators/*": "./validators/*.js",
+    "#utils/*": "./utils/*.js"
+  },
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "predev": "npm run check",
+    "dev": "node --watch --env-file=.env server.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check"
+  },
+  "dependencies": {
+    "ajv": "^8.12.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.0.0"
+  }
+}
