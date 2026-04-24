@@ -1,0 +1,9 @@
+{
+  "id": 2,
+  "device": "Smart Thermostat",
+  "status": "off",
+  "room": "Living Room",
+  "desc": "",
+  "image": null,
+  "description": "Temperature and humidity controller"
+}

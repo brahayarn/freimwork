@@ -1,0 +1,9 @@
+{
+  "id": 1,
+  "device": "Smart Lamp",
+  "status": "on",
+  "room": "Kitchen",
+  "desc": "",
+  "image": null,
+  "description": "LED lamp with dimmer control"
+}
