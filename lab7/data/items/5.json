@@ -1,0 +1,9 @@
+{
+  "id": 5,
+  "device": "Smart Fan",
+  "status": "off",
+  "room": "Office",
+  "desc": "",
+  "image": null,
+  "description": "Ceiling fan"
+}
