@@ -11,6 +11,8 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
 import fastifyWebsocket from '@fastify/websocket';
+import fastifyCookie from '@fastify/cookie';
+import fastifyJwt from '@fastify/jwt';
 
 import { envSchema } from '#config';
 import { errorHandler } from '#utils/error-handler';
@@ -23,9 +25,13 @@ import { createUserRepository } from '#repositories/user.repository';
 import { createDeviceService } from '#services/device.service';
 import { createReferenceService } from '#services/reference.service';
 import { createItemsCacheService } from '#services/items-cache.service';
+import { createAuthService } from '#services/auth.service';
+import { REDIS_KEYS } from '#constants';
 import { healthRoutes } from '#routes/health.routes';
 import { deviceRoutes } from '#routes/device.routes';
+import { authRoutes } from '#routes/auth.routes';
 import { deviceResponseSchema } from '#schemas/device.schema';
+import { userResponseSchema } from '#schemas/auth.schema';
 import { deviceV2Routes } from '#routes/device.v2.routes';
 import { githubV1Routes, githubV2Routes } from '#routes/github.routes';
 import { wsRoutes } from '#routes/ws.routes';
@@ -46,6 +52,7 @@ export async function buildApp() {
   await fastify.register(fastifyCors, {
     origin: fastify.config.NODE_ENV === 'production' ? 'https://example.com' : '*',
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    credentials: true,
   });
   await fastify.register(fastifySensible);
   await fastify.register(fastifyMultipart, {
@@ -53,6 +60,17 @@ export async function buildApp() {
   });
 
   await fastify.register(redisPlugin);
+
+  await fastify.register(fastifyCookie);
+
+  await fastify.register(fastifyJwt, {
+    secret: fastify.config.JWT_SECRET,
+    trusted: async (_request, decodedToken) => {
+      if (!decodedToken.jti) return true;
+      const blacklisted = await fastify.redis.get(REDIS_KEYS.blacklist(decodedToken.jti));
+      return !blacklisted;
+    },
+  });
 
   await fastify.register(fastifyRateLimit, {
     global: true,
@@ -65,11 +83,22 @@ export async function buildApp() {
     openapi: {
       info: {
         title: 'Smart Home API',
-        description: 'Lab 9 — Redis caching + rate-limit',
+        description: 'Lab 9 — JWT auth (access + refresh, Redis blacklist)',
         version: '4.0.0',
       },
       servers: [{ url: `http://${fastify.config.HOSTNAME}:${fastify.config.PORT}` }],
+      components: {
+        securitySchemes: {
+          bearerAuth: {
+            type: 'http',
+            scheme: 'bearer',
+            bearerFormat: 'JWT',
+            description: 'Send as: Authorization: Bearer <access-token>',
+          },
+        },
+      },
       tags: [
+        { name: 'auth', description: 'Authentication (JWT)' },
         { name: 'devices', description: 'Devices v1' },
         { name: 'devices-v2', description: 'Devices v2 (paginated, cached)' },
         { name: 'github', description: 'GitHub analytics' },
@@ -97,18 +126,30 @@ export async function buildApp() {
   const itemsCache = createItemsCacheService({ redis: fastify.redis });
   const deviceService = createDeviceService(deviceRepo, { itemsCache });
   const referenceService = createReferenceService({ redis: fastify.redis });
+  const authService = createAuthService(userRepo);
 
   fastify.decorate('deviceRepo', deviceRepo);
   fastify.decorate('userRepo', userRepo);
   fastify.decorate('itemsCache', itemsCache);
   fastify.decorate('deviceService', deviceService);
   fastify.decorate('referenceService', referenceService);
+  fastify.decorate('authService', authService);
+
+  fastify.decorate('authenticate', async (request, reply) => {
+    try {
+      await request.jwtVerify();
+    } catch (err) {
+      return reply.unauthorized(err.message || 'Invalid or expired token');
+    }
+  });
 
   await backupItems(deviceRepo.iterateAll(), fastify.log);
 
   fastify.addSchema(deviceResponseSchema);
+  fastify.addSchema(userResponseSchema);
 
   await fastify.register(healthRoutes);
+  await fastify.register(authRoutes, { prefix: '/auth' });
   await fastify.register(deviceRoutes, { prefix: '/api/v1' });
   await fastify.register(wsRoutes);
   await fastify.register(githubV1Routes, { prefix: '/api/v1' });
