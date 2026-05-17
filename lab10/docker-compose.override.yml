@@ -1,0 +1,32 @@
+services:
+  app:
+    build:
+      target: builder
+    image: smart-home-api:dev
+    command: ["node", "--watch", "server.js"]
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./app.js:/app/app.js
+      - ./server.js:/app/server.js
+      - ./config:/app/config
+      - ./constants:/app/constants
+      - ./controllers:/app/controllers
+      - ./db:/app/db
+      - ./repositories:/app/repositories
+      - ./routes:/app/routes
+      - ./schemas:/app/schemas
+      - ./services:/app/services
+      - ./src:/app/src
+      - ./utils:/app/utils
+    ports:
+      - "3000:3000"
+      - "9229:9229"
+
+  mysql:
+    ports:
+      - "3307:3306"
+
+  redis:
+    ports:
+      - "6380:6379"
