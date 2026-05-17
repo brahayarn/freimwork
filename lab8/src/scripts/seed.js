@@ -1,4 +1,6 @@
 import mysql from 'mysql2/promise';
+import { drizzle } from 'drizzle-orm/mysql2';
+import * as schema from '#db/schema';
 import { createDeviceRepository } from '#repositories/device.repository';
 
 const force = process.argv.includes('--force');
@@ -38,9 +40,10 @@ async function main() {
     connectionLimit: 5,
   });
 
+  const db = drizzle(pool, { schema, mode: 'default' });
   console.log(`MySQL connected: ${process.env.MYSQL_DB}`);
 
-  const repo = createDeviceRepository(pool);
+  const repo = createDeviceRepository(db);
   const existing = await repo.count();
 
   if (existing > 0 && !force) {
@@ -62,7 +65,7 @@ async function main() {
   await pool.end();
 }
 
-main().catch(async (err) => {
+main().catch((err) => {
   console.error('Seed failed:', err);
   process.exit(1);
 });

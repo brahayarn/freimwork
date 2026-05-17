@@ -1,7 +1,7 @@
 {
   "name": "smart-home-api",
   "version": "1.0.0",
-  "description": "Smart Home HTTP API — Lab 8 (mysql2 / MySQL)",
+  "description": "Smart Home HTTP API — Lab 8 (Drizzle ORM + MySQL)",
   "type": "module",
   "main": "server.js",
   "engines": {
@@ -24,7 +24,9 @@
     "start": "node --env-file=.env server.js",
     "dev": "node --watch --env-file=.env server.js",
     "external": "json-server db.json --port 3101",
-    "db:init": "node --env-file=.env db/init.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
     "seed": "node --env-file=.env src/scripts/seed.js",
     "seed:force": "node --env-file=.env src/scripts/seed.js --force",
     "lint": "eslint .",
@@ -47,12 +49,14 @@
     "ajv": "^8.17.1",
     "csv-parse": "^5.6.0",
     "csv-stringify": "^6.5.2",
+    "drizzle-orm": "^0.36.4",
     "fastify": "^5.8.2",
     "fastify-plugin": "^5.1.0",
     "mysql2": "^3.11.5"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "drizzle-kit": "^0.28.1",
     "eslint": "^9.0.0",
     "globals": "^15.0.0",
     "json-server": "^0.17.4",

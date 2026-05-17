@@ -16,7 +16,7 @@ import { envSchema } from '#config';
 import { errorHandler } from '#utils/error-handler';
 import { backupItems } from '#utils/fs.utils';
 import mysqlPlugin from '#db/mysql';
-import { checkSchemaMigration } from '#db/migrate';
+import drizzlePlugin from '#db/drizzle';
 import { createDeviceRepository } from '#repositories/device.repository';
 import { createDeviceService } from '#services/device.service';
 import { healthRoutes } from '#routes/health.routes';
@@ -57,7 +57,7 @@ export async function buildApp() {
     openapi: {
       info: {
         title: 'Smart Home API',
-        description: 'Lab 8 — MySQL (mysql2)',
+        description: 'Lab 8 — Drizzle ORM + MySQL',
         version: '3.0.0',
       },
       servers: [{ url: `http://${fastify.config.HOSTNAME}:${fastify.config.PORT}` }],
@@ -82,10 +82,9 @@ export async function buildApp() {
   fastify.setErrorHandler(errorHandler);
 
   await fastify.register(mysqlPlugin);
+  await fastify.register(drizzlePlugin);
 
-  await checkSchemaMigration(fastify.mysql, fastify.log);
-
-  const deviceRepo = createDeviceRepository(fastify.mysql);
+  const deviceRepo = createDeviceRepository(fastify.drizzle);
   const deviceService = createDeviceService(deviceRepo);
   fastify.decorate('deviceRepo', deviceRepo);
   fastify.decorate('deviceService', deviceService);

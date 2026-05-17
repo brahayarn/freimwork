@@ -1,3 +1,6 @@
+import { eq, sql } from 'drizzle-orm';
+import { items } from '#db/schema';
+
 function rowToDevice(row) {
   if (!row) return null;
   return {
@@ -10,27 +13,23 @@ function rowToDevice(row) {
   };
 }
 
-export function createDeviceRepository(pool) {
+export function createDeviceRepository(db) {
   return {
     async findAll(filter = {}) {
-      let sql = 'SELECT * FROM items';
-      const params = [];
-      if (filter.room) {
-        sql += ' WHERE LOWER(room) = LOWER(?)';
-        params.push(filter.room);
-      }
-      sql += ' ORDER BY id ASC';
-      const [rows] = await pool.execute(sql, params);
+      const query = db.select().from(items);
+      const rows = filter.room
+        ? await query.where(sql`LOWER(${items.room}) = LOWER(${filter.room})`).orderBy(items.id)
+        : await query.orderBy(items.id);
       return rows.map(rowToDevice);
     },
 
     async *iterateAll(filter = {}) {
-      const items = await this.findAll(filter);
-      for (const item of items) yield item;
+      const all = await this.findAll(filter);
+      for (const item of all) yield item;
     },
 
     async findById(id) {
-      const [rows] = await pool.execute('SELECT * FROM items WHERE id = ?', [Number(id)]);
+      const rows = await db.select().from(items).where(eq(items.id, Number(id))).limit(1);
       return rows.length ? rowToDevice(rows[0]) : null;
     },
 
@@ -42,10 +41,7 @@ export function createDeviceRepository(pool) {
         description: data.description ?? '',
         image: data.image ?? null,
       };
-      const [result] = await pool.execute(
-        'INSERT INTO items (device, status, room, description, image) VALUES (?, ?, ?, ?, ?)',
-        [payload.device, payload.status, payload.room, payload.description, payload.image]
-      );
+      const [result] = await db.insert(items).values(payload);
       return { id: result.insertId, ...payload };
     },
 
@@ -53,31 +49,37 @@ export function createDeviceRepository(pool) {
       const existing = await this.findById(id);
       if (!existing) return null;
       const merged = { ...existing, ...data };
-      await pool.execute(
-        'UPDATE items SET device = ?, status = ?, room = ?, description = ?, image = ? WHERE id = ?',
-        [merged.device, merged.status, merged.room, merged.description ?? '', merged.image ?? null, Number(id)]
-      );
+      await db
+        .update(items)
+        .set({
+          device: merged.device,
+          status: merged.status,
+          room: merged.room,
+          description: merged.description ?? '',
+          image: merged.image ?? null,
+        })
+        .where(eq(items.id, Number(id)));
       return { ...merged, id: Number(id) };
     },
 
     async remove(id) {
-      const [result] = await pool.execute('DELETE FROM items WHERE id = ?', [Number(id)]);
+      const [result] = await db.delete(items).where(eq(items.id, Number(id)));
       return result.affectedRows > 0;
     },
 
     async count() {
-      const [rows] = await pool.execute('SELECT COUNT(*) AS total FROM items');
-      return rows[0].total;
+      const [{ total }] = await db.select({ total: sql`COUNT(*)`.mapWith(Number) }).from(items);
+      return total;
     },
 
     async clear() {
-      await pool.execute('DELETE FROM items');
-      await pool.execute('ALTER TABLE items AUTO_INCREMENT = 1');
+      await db.delete(items);
+      await db.execute(sql`ALTER TABLE items AUTO_INCREMENT = 1`);
     },
 
-    async bulkInsert(items) {
+    async bulkInsert(list) {
       const created = [];
-      for (const item of items) created.push(await this.create(item));
+      for (const item of list) created.push(await this.create(item));
       return created;
     },
   };
