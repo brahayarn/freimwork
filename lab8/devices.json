@@ -1,0 +1,4 @@
+[
+  { "device": "Smart Camera", "room": "Garage", "status": "on", "description": "HD security camera" },
+  { "room": "Hall" }
+]
