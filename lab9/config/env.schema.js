@@ -1,0 +1,27 @@
+export const envSchema = {
+  type: 'object',
+  properties: {
+    PORT: { type: 'string', pattern: '^[0-9]+$' },
+    HOSTNAME: { type: 'string', minLength: 1 },
+    NODE_ENV: { type: 'string', enum: ['development', 'production'] },
+    ADMIN_API_KEY: { type: 'string', minLength: 1 },
+    EXTERNAL_API_URL: { type: 'string', default: 'http://127.0.0.1:3101' },
+    GITHUB_TOKEN: { type: 'string', default: '' },
+    MYSQL_HOST: { type: 'string', minLength: 1 },
+    MYSQL_PORT: { type: 'string', pattern: '^[0-9]+$', default: '3306' },
+    MYSQL_USER: { type: 'string', minLength: 1 },
+    MYSQL_PASSWORD: { type: 'string', default: '' },
+    MYSQL_DB: { type: 'string', minLength: 1 },
+    REDIS_HOST: { type: 'string', minLength: 1, default: '127.0.0.1' },
+    REDIS_PORT: { type: 'string', pattern: '^[0-9]+$', default: '6379' },
+  },
+  required: [
+    'PORT',
+    'HOSTNAME',
+    'NODE_ENV',
+    'ADMIN_API_KEY',
+    'MYSQL_HOST',
+    'MYSQL_USER',
+    'MYSQL_DB',
+  ],
+};
