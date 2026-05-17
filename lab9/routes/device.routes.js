@@ -44,18 +44,20 @@ const getDeviceDetailsSchema = {
 };
 
 export async function deviceRoutes(fastify) {
+  const protect = { onRequest: [fastify.authenticate] };
+
   fastify.get('/items/export', { schema: exportDevicesSchema }, controller.exportDevices);
   fastify.get('/items/stream', controller.streamDevices);
   fastify.get('/backups/:timestamp', controller.getBackup);
-  fastify.post('/items/import', { schema: importDevicesSchema }, controller.importDevices);
+  fastify.post('/items/import', { schema: importDevicesSchema, ...protect }, controller.importDevices);
 
   fastify.get('/items', { schema: getDevicesSchema }, controller.getDevices);
   fastify.get('/items/:id', { schema: getDeviceByIdSchema }, controller.getDeviceById);
-  fastify.post('/items', { schema: createDeviceSchema }, controller.createDevice);
-  fastify.patch('/items/:id', { schema: updateDeviceSchema }, controller.updateDevice);
-  fastify.delete('/items/:id', { schema: deleteDeviceSchema }, controller.deleteDevice);
+  fastify.post('/items', { schema: createDeviceSchema, ...protect }, controller.createDevice);
+  fastify.patch('/items/:id', { schema: updateDeviceSchema, ...protect }, controller.updateDevice);
+  fastify.delete('/items/:id', { schema: deleteDeviceSchema, ...protect }, controller.deleteDevice);
 
-  fastify.post('/items/:id/image', { schema: uploadImageSchema }, controller.uploadImage);
+  fastify.post('/items/:id/image', { schema: uploadImageSchema, ...protect }, controller.uploadImage);
 
   fastify.get('/items/:id/details', { schema: getDeviceDetailsSchema }, async (request, reply) => {
     const id = parseInt(request.params.id, 10);

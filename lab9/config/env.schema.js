@@ -14,6 +14,7 @@ export const envSchema = {
     MYSQL_DB: { type: 'string', minLength: 1 },
     REDIS_HOST: { type: 'string', minLength: 1, default: '127.0.0.1' },
     REDIS_PORT: { type: 'string', pattern: '^[0-9]+$', default: '6379' },
+    SESSION_SECRET: { type: 'string', minLength: 32 },
   },
   required: [
     'PORT',
@@ -23,5 +24,6 @@ export const envSchema = {
     'MYSQL_HOST',
     'MYSQL_USER',
     'MYSQL_DB',
+    'SESSION_SECRET',
   ],
 };
